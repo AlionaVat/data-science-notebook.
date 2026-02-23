@@ -15,8 +15,8 @@ from __future__ import annotations
 import argparse
 import os
 import re
-import sys
 from pathlib import Path
+from typing import NoReturn
 
 import pandas as pd
 from sqlalchemy import create_engine, text
@@ -92,7 +92,7 @@ def parse_args() -> argparse.Namespace:
     return parser.parse_args()
 
 
-def fail(message: str, exit_code: int = 1) -> "NoReturn":
+def fail(message: str, exit_code: int = 1) -> NoReturn:
     print(f"ERROR: {message}")
     raise SystemExit(exit_code)
 
@@ -153,7 +153,9 @@ def run_db_check(
     engine: Engine, schema: str | None, table: str, tokens_unknown: set[str]
 ) -> dict[str, int]:
     schema_part = f'"{schema}".' if schema else ""
-    unknown_list_sql = ", ".join([f"'{token.replace(\"'\", \"''\")}'" for token in tokens_unknown])
+    unknown_list_sql = ", ".join(
+        "'" + token.replace("'", "''") + "'" for token in sorted(tokens_unknown)
+    )
     query = text(
         f"""
         SELECT
